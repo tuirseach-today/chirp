@@ -173,6 +173,7 @@ void randomMenu_open(void)
 		led_clearAllBlinkLeds();
 		led_clearSequencerLeds();
 		menu_switchPage(RANDOM_PAGE);
+		led_setBlinkLed(LED_STEP9, 1);	//the MORPH button blinks while the page is open
 	}
 	menu_repaintAll();
 }

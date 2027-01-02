@@ -187,11 +187,10 @@ void buttonHandler_muteVoice(uint8_t voice, uint8_t isMuted);
 //--------------------------------------------------------
 void buttonHandler_showMuteLEDs();
 uint8_t buttonHandler_getRepeat(void);
-uint8_t buttonHandler_getReverseText(char row[16]);
+uint8_t buttonHandler_getHeldText(char row[17]);	//top row of the performance page
 //random hits: PERF + MORPH held. The encoder sets the amount
 uint8_t buttonHandler_isRandomHitsHeld(void);
 void buttonHandler_randomHitsEncoder(int8_t inc);
-void buttonHandler_getRandomHitsText(char row[16]);
 //--------------------------------------------------------
 void buttonHandler_setRunStopState(uint8_t running);
 //SHIFT + KIT, PATTERN or MORPH is held (randomMenu.h): that button, otherwise 0xff

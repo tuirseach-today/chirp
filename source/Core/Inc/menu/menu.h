@@ -766,6 +766,9 @@ void menu_init();
 void menu_parseEncoder(int8_t inc, uint8_t button);
 //-----------------------------------------------------------------
 void menu_switchPage(uint8_t pageNr);
+void menu_showMessage(const char* top, const char* bottom);	//bottom NULL: one row
+void menu_endMessage(void);
+uint8_t menu_getRollHits(void);
 //-----------------------------------------------------------------
 void menu_switchSubPage(uint8_t subPageNr, uint8_t toggle);
 //-----------------------------------------------------------------

@@ -77,6 +77,8 @@ static uint8_t buttonHandler_reverseNoSample = NO_REVERSE_VOICE;	//last one with
 static uint8_t buttonHandler_repeatHeld = 0;
 static uint8_t buttonHandler_repeatNr = 0;			//the one that counts, pressed last
 static const uint8_t buttonHandler_repeatSteps[8] = {16, 8, 6, 4, 3, 2, 1, REPEAT_HALF_STEP};
+//fill (performance page, steps 1-7): bit 0 = step 1. They end with their button, whatever is pressed meanwhile
+static uint8_t buttonHandler_fillsHeld = 0;
 volatile static int8_t buttonHandler_armedAutomationStep = NO_STEP_SELECTED;
 
 #define ARM_AUTOMATION		0x40
@@ -560,6 +562,36 @@ static void buttonHandler_setMutes(const uint8_t mutes)
 	buttonHandler_showMuteLEDs();
 }
 //--------------------------------------------------------
+//the numbers of the buttons in the mask, as they are on the panel
+static uint8_t buttonHandler_printParts(char* text, const uint8_t mask)
+{
+	uint8_t n = 0;
+	for(uint8_t i=0;i<7;i++)
+	{
+		if(mask & (1 << i))
+			text[n++] = (char)('1' + i);
+	}
+	text[n] = 0;
+	return n;
+}
+//--------------------------------------------------------
+//the buttons of voice slots: both hi-hats (6 and 7) are slot 6
+static uint8_t buttonHandler_slotButtons(const uint8_t slots)
+{
+	return (uint8_t)(slots | ((slots & (1 << (NUM_VOICE_SLOTS-1))) << 1));
+}
+//--------------------------------------------------------
+//"Solo 13". Returns 0 without a solo
+static uint8_t buttonHandler_getSoloText(char text[17])
+{
+	const uint8_t playing = (uint8_t)(~buttonHandler_mutedVoices & ALL_VOICES_MASK);
+	if(!buttonHandler_soloActive || playing == ALL_VOICES_MASK)
+		return 0;
+	memcpy(text, "Solo ", 5);
+	buttonHandler_printParts(text + 5, playing);
+	return 1;
+}
+//--------------------------------------------------------
 //SHIFT + voice on the performance page: only this voice plays. Further voices while SHIFT stays held are
 //added. Later another voice takes over, and a voice that plays ends the solo: the mutes are as before.
 //Without SHIFT the voice buttons mute as usual; what they change during a solo ends with it.
@@ -583,11 +615,17 @@ static void buttonHandler_solo(const uint8_t voiceNr)
 	buttonHandler_soloAdding = 1;
 
 	if(playing)
+	{
+		char text[17] = "All parts";
 		buttonHandler_setMutes((uint8_t)(~playing & ALL_VOICES_MASK));
+		buttonHandler_getSoloText(text);
+		menu_showMessage(text, NULL);
+	}
 	else
 	{
 		buttonHandler_soloActive = 0;
 		buttonHandler_setMutes(buttonHandler_soloSavedMutes);
+		menu_showMessage("Solo off", NULL);
 	}
 }
 //--------------------------------------------------------
@@ -955,6 +993,26 @@ static void buttonHandler_setTrackRotation(uint8_t seqButtonPressed)
 static uint8_t buttonHandler_randomButton = NO_RANDOM_BUTTON;
 static uint8_t buttonHandler_randomUsed = 0;
 static uint16_t buttonHandler_randomStepsDown = 0;	//pressed meanwhile: the release must not toggle a step
+static uint8_t buttonHandler_randomBlinks = 0;		//its light blinks for the held button, not for a page
+//--------------------------------------------------------
+static void buttonHandler_holdRandomButton(const uint8_t button)
+{
+	const uint8_t led = led_idx2StepLed(button);
+	buttonHandler_randomButton = button;
+	buttonHandler_randomUsed = 0;
+	buttonHandler_randomBlinks = !led_isBlinking(led);
+	if(buttonHandler_randomBlinks)
+		led_setBlinkLed(led, 1);
+	randomMenu_hold(button);
+}
+//--------------------------------------------------------
+static void buttonHandler_releaseRandomButton(void)
+{
+	if(buttonHandler_randomBlinks)
+		led_setBlinkLed(led_idx2StepLed(buttonHandler_randomButton), 0);
+	buttonHandler_randomBlinks = 0;
+	buttonHandler_randomButton = NO_RANDOM_BUTTON;
+}
 
 //the held button or 0xff
 uint8_t buttonHandler_getRandomButton(void)
@@ -1000,6 +1058,13 @@ static uint8_t buttonHandler_randomHitsHeld = 0;
 static uint8_t buttonHandler_randomHitsSlots = 0;	//the chosen parts, 0 = all
 static uint8_t buttonHandler_randomHitsAmount = 50;
 
+//the light of a held step button. After a change to another page the step lights aren't ours anymore
+static void buttonHandler_heldLed(const uint8_t step, const uint8_t on)
+{
+	if(buttonHandler_stateMemory.selectButtonMode == SELECT_MODE_PERF)
+		led_setValue(on, led_idx2StepLed(step));
+}
+//--------------------------------------------------------
 static void buttonHandler_updateRandomHits(void)
 {
 	randomHits_set(buttonHandler_randomHitsHeld ? buttonHandler_randomHitsSlots ? buttonHandler_randomHitsSlots : ALL_SLOTS : 0,
@@ -1014,7 +1079,7 @@ static void buttonHandler_randomHits(const uint8_t held)
 	buttonHandler_perfTap = 0;
 	buttonHandler_randomHitsHeld = held;
 	buttonHandler_randomHitsSlots = 0;
-	led_setValue(held, led_idx2StepLed(RANDOM_HITS_STEP_BUTTON));
+	buttonHandler_heldLed(RANDOM_HITS_STEP_BUTTON, held);
 	buttonHandler_updateRandomHits();
 }
 //--------------------------------------------------------
@@ -1030,29 +1095,13 @@ void buttonHandler_randomHitsEncoder(const int8_t inc)
 	buttonHandler_updateRandomHits();
 }
 //--------------------------------------------------------
-//"Random hits  50%", with chosen parts "Random 136   50%"
-void buttonHandler_getRandomHitsText(char row[16])
-{
-	char parts[NUM_VOICE_SLOTS+1];
-	uint8_t n = 0;
-	for(uint8_t i=0;i<NUM_VOICE_SLOTS;i++)
-	{
-		if(buttonHandler_randomHitsSlots & (1 << i))
-			parts[n++] = (char)('1' + i);
-	}
-	parts[n] = 0;
-	char text[24];
-	snprintf(text, sizeof(text), "Random %-5.5s%3u%%", n ? parts : "hits", buttonHandler_randomHitsAmount);
-	memcpy(row, text, 16);
-}
-//--------------------------------------------------------
 static void buttonHandler_reverse(const uint8_t held)
 {
 	buttonHandler_reverseHeld = held;
 	buttonHandler_reverseSlots = 0;
 	buttonHandler_reverseNoSample = NO_REVERSE_VOICE;
 	slot_setFlipped(0);
-	led_setValue(held, led_idx2StepLed(REVERSE_STEP_BUTTON));
+	buttonHandler_heldLed(REVERSE_STEP_BUTTON, held);
 	menu_repaintAll();
 }
 //--------------------------------------------------------
@@ -1071,35 +1120,109 @@ static void buttonHandler_reverseVoice(const uint8_t voiceNr)
 	menu_repaintAll();
 }
 //--------------------------------------------------------
-//the top row while step 8 is held: "Reverse 1 2 4"
-uint8_t buttonHandler_getReverseText(char row[16])
-{
-	if(!buttonHandler_reverseHeld)
-		return 0;
-	char text[24];
-	if(buttonHandler_reverseNoSample != NO_REVERSE_VOICE)
-		snprintf(text, sizeof(text), "%u has no sample", buttonHandler_reverseNoSample + 1);
-	else if(!buttonHandler_reverseSlots)
-		snprintf(text, sizeof(text), "Reverse: + part");
-	else
-	{
-		uint8_t n = (uint8_t)snprintf(text, sizeof(text), "Reverse ");
-		for(uint8_t i=0;i<NUM_VOICE_SLOTS;i++)
-		{
-			if(buttonHandler_reverseSlots & (1 << i))
-				text[n++] = (char)('1' + i);
-		}
-		text[n] = 0;
-	}
-	memset(row, ' ', 16);
-	memcpy(row, text, strlen(text) < 16 ? strlen(text) : 16);
-	return 1;
-}
 //--------------------------------------------------------
 //steps of the held repeat button, 0 = none
 uint8_t buttonHandler_getRepeat(void)
 {
 	return buttonHandler_repeatHeld ? buttonHandler_repeatSteps[buttonHandler_repeatNr] : 0;
+}
+//--------------------------------------------------------
+//the top row of the performance page while a button is held there. Returns 0 if none is
+//	one:	"Random hits  50%"	"Random 136   50%"	"Reverse 124"	"Repeat 16 steps"	"Fill 13   32/bar"
+//	more:	"Rnd 50% Rep 16"	"Rev 1 Rep 1/2"		"Rep 4 Fill 1"	(what doesn't fit is left out)
+//	none:	"Solo 13" while SHIFT is held during a solo
+uint8_t buttonHandler_getHeldText(char row[17])
+{
+	char full[32] = "";				//of the only one
+	char all[17] = "";
+	uint8_t count = 0;
+	char parts[8];
+	char item[16];
+
+#define ADD_ITEM(...) \
+	snprintf(item, sizeof(item), __VA_ARGS__); \
+	if(strlen(all) + (all[0] != 0) + strlen(item) <= 16) \
+	{ \
+		if(all[0]) strcat(all, " "); \
+		strcat(all, item); \
+	} \
+	count++;
+
+	if(buttonHandler_randomHitsHeld)
+	{
+		const uint8_t n = buttonHandler_printParts(parts, buttonHandler_slotButtons(buttonHandler_randomHitsSlots));
+		const unsigned amount = buttonHandler_randomHitsAmount;
+		if(n <= 5)
+			snprintf(full, sizeof(full), "Random %-5s%3u%%", n ? parts : "hits", amount);
+		else
+			snprintf(full, sizeof(full), "Rnd %-7s %3u%%", parts, amount);
+		ADD_ITEM(n ? "Rnd %s %u%%" : "Rnd%s %u%%", parts, amount);
+	}
+	if(buttonHandler_reverseHeld)
+	{
+		if(buttonHandler_reverseNoSample != NO_REVERSE_VOICE || !buttonHandler_reverseSlots)
+		{
+			//a question or an answer: on its own, except that random hits have the part buttons
+			if(!buttonHandler_randomHitsHeld)
+			{
+				if(buttonHandler_reverseNoSample != NO_REVERSE_VOICE)
+					snprintf(item, sizeof(item), "%u has no sample", (buttonHandler_reverseNoSample + 1) % 10u);
+				else
+					snprintf(item, sizeof(item), "Reverse: + part");
+				snprintf(row, 17, "%-16s", item);
+				return 1;
+			}
+		}
+		else
+		{
+			buttonHandler_printParts(parts, buttonHandler_slotButtons(buttonHandler_reverseSlots));
+			snprintf(full, sizeof(full), "Reverse %s", parts);
+			ADD_ITEM("Rev %s", parts);
+		}
+	}
+	const uint8_t repeat = buttonHandler_getRepeat();
+	if(repeat == REPEAT_HALF_STEP)
+	{
+		snprintf(full, sizeof(full), "Repeat 1/2 step");
+		ADD_ITEM("Rep 1/2");
+	}
+	else if(repeat)
+	{
+		snprintf(full, sizeof(full), repeat == 1 ? "Repeat %u step" : "Repeat %u steps", repeat);
+		ADD_ITEM("Rep %u", repeat);
+	}
+	if(buttonHandler_fillsHeld)
+	{
+		const uint8_t n = buttonHandler_printParts(parts, buttonHandler_fillsHeld);
+		const uint8_t hits = menu_getRollHits();
+		char rate[8];
+		if(hits)
+			snprintf(rate, sizeof(rate), n <= 3 ? "%u/bar" : "%u", hits);
+		else
+			snprintf(rate, sizeof(rate), n <= 3 ? "one hit" : "one");
+		snprintf(full, sizeof(full), "Fill %s%*s", parts, 11 - n, rate);
+		ADD_ITEM("Fill %s", parts);
+	}
+#undef ADD_ITEM
+
+	if(!count)
+	{
+		if(!buttonHandler_getShift() || !buttonHandler_getSoloText(all))
+			return 0;
+	}
+	snprintf(row, 17, "%-16.16s", count == 1 ? full : all);
+	return 1;
+}
+//--------------------------------------------------------
+static void buttonHandler_fill(const uint8_t step, const uint8_t held)
+{
+	if(held)
+		buttonHandler_fillsHeld |= (uint8_t)(1 << step);
+	else
+		buttonHandler_fillsHeld &= (uint8_t)~(1 << step);
+	frontPanel_sendData(SEQ_CC, SEQ_ROLL_ON_OFF, (uint8_t)(step + (held ? 0x10 : 0)));
+	buttonHandler_heldLed(step, held);
+	menu_repaintAll();
 }
 //--------------------------------------------------------
 static void buttonHandler_repeat(const uint8_t nr, const uint8_t pressed)
@@ -1119,7 +1242,7 @@ static void buttonHandler_repeat(const uint8_t nr, const uint8_t pressed)
 				buttonHandler_repeatNr = (buttonHandler_repeatNr + 7) & 7;
 		}
 	}
-	led_setValue(pressed, led_idx2StepLed((uint8_t)(nr + 8)));
+	buttonHandler_heldLed((uint8_t)(nr + 8), pressed);
 	seq_setRepeat(buttonHandler_getRepeat());
 	menu_repaintAll();
 }
@@ -1161,9 +1284,7 @@ static void buttonHandler_seqButtonPressed(uint8_t seqButtonPressed)
 
 		case SEQ_KIT:
 		case SEQ_PATTERN:
-			buttonHandler_randomButton = seqButtonPressed;
-			buttonHandler_randomUsed = 0;
-			randomMenu_hold(seqButtonPressed);
+			buttonHandler_holdRandomButton(seqButtonPressed);
 			break;
 
 		case SEQ_MORPH: //morph
@@ -1174,9 +1295,7 @@ static void buttonHandler_seqButtonPressed(uint8_t seqButtonPressed)
 				cpuMeter.stressFm = (cpuMeter.stressFm + 1) % (CPU_METER_MAX_STRESS + 1);
 			cpuMeter_resetPeaks();
 #else
-			buttonHandler_randomButton = seqButtonPressed;
-			buttonHandler_randomUsed = 0;
-			randomMenu_hold(seqButtonPressed);
+			buttonHandler_holdRandomButton(seqButtonPressed);
 #endif
 			break;
 
@@ -1222,6 +1341,7 @@ static void buttonHandler_seqButtonPressed(uint8_t seqButtonPressed)
 				//reload kit to edit buffer
 				preset_loadDrumsetRam(menu_loadedPresetNr[CURRENT_KIT],0, 0);
 				preset_touchTimer(PRESET_KIT_TIMER);
+				menu_showMessage("Reloaded:", "kit and pattern");
 			//}
 		}
 			break;
@@ -1483,11 +1603,7 @@ static void buttonHandler_seqButtonPressed(uint8_t seqButtonPressed)
 			} else if (seqButtonPressed == REVERSE_STEP_BUTTON) {
 				buttonHandler_reverse(1);
 			} else if (seqButtonPressed < 8) {
-				//turn roll on
-				frontPanel_sendData(SEQ_CC, SEQ_ROLL_ON_OFF,
-						(uint8_t) ((seqButtonPressed & 0xf) + 0x10));
-				//turn button led on
-				led_setValue(1, ledNr);
+				buttonHandler_fill(seqButtonPressed, 1);
 			} else {
 				buttonHandler_repeat((uint8_t)(seqButtonPressed-8), 1);
 				/*
@@ -1570,6 +1686,11 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 		buttonHandler_reverse(0);
 		return;
 	}
+	if(seqButtonPressed < 7 && (buttonHandler_fillsHeld & (1 << seqButtonPressed)))
+	{
+		buttonHandler_fill(seqButtonPressed, 0);
+		return;
+	}
 	if(seqButtonPressed >= 8 && (buttonHandler_repeatHeld & (1 << (seqButtonPressed-8))))
 	{
 		buttonHandler_repeat((uint8_t)(seqButtonPressed-8), 0);
@@ -1577,7 +1698,7 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 	}
 	if(buttonHandler_randomButton == seqButtonPressed)
 	{
-		buttonHandler_randomButton = NO_RANDOM_BUTTON;
+		buttonHandler_releaseRandomButton();
 		menu_repaintAll();
 		if(!buttonHandler_randomUsed)
 			buttonHandler_openRandomMenu(seqButtonPressed);
@@ -1601,16 +1722,6 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 		switch (buttonHandler_stateMemory.selectButtonMode)
 		{
 		default:
-			break;
-
-			//always check seq buttons to turn off any active rolls
-		case SELECT_MODE_PERF:
-			if (seqButtonPressed < 8) {
-				//turn roll off
-				frontPanel_sendData(SEQ_CC, SEQ_ROLL_ON_OFF, (seqButtonPressed & 0xf));
-				//turn button led off
-				led_setValue(0, ledNr);
-			}
 			break;
 
 		}
@@ -1648,15 +1759,6 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 		buttonHandler_setRemoveStep(ledNr, seqButtonPressed);
 
 		break;
-	case SELECT_MODE_PERF:
-		if (seqButtonPressed < 8) {
-			//turn roll off
-			frontPanel_sendData(SEQ_CC, SEQ_ROLL_ON_OFF, (seqButtonPressed & 0xf));
-			//turn button led off
-			led_setValue(0, ledNr);
-		}
-		break;
-
 		//--- unused (maybe lfo clock sync? ---
 	case SELECT_MODE_LOAD:
 		break;
@@ -1894,6 +1996,7 @@ static void buttonHandler_voiceButtonPressed(uint8_t voiceNr)
 void buttonHandler_buttonPressed(uint8_t buttonNr) {
 
 	screensaver_touch();
+	menu_endMessage();
 
 
 	//------------------------------------------------------
@@ -2232,6 +2335,8 @@ void buttonHandler_buttonPressed(uint8_t buttonNr) {
 
 			//show muted voices if pressed
 			buttonHandler_showMuteLEDs();
+			if(buttonHandler_soloActive)
+				menu_repaintAll();
 
 		break;
 
@@ -2497,6 +2602,8 @@ void buttonHandler_buttonReleased(uint8_t buttonNr) {
 			copyClear_Mode = MODE_NONE;
 		}
 		led_setValue(0, LED_SHIFT);
+		if(buttonHandler_soloActive)
+			menu_repaintAll();
 
 		switch(buttonHandler_stateMemory.selectButtonMode) {
 

@@ -960,6 +960,12 @@ uint32_t sucessTimer = 0;
 //load page: a morph kit was just chosen, which can't be heard while the morph is at 0
 #define MORPH_CHOSEN_TIME	6000	//1.5 s
 static uint8_t menu_morphChosen = 0;
+//a short message, e.g. what a button just did: until the next button or knob, 1.5 s at most. One row goes
+//above the values of the page, two rows take the whole display
+#define MESSAGE_TIME	6000	//1.5 s
+static uint8_t menu_messageRows = 0;
+static uint32_t menu_messageTimer = 0;
+static char menu_message[2][17];
 static uint8_t menu_isMorphChosenShown(void)
 {
 	return menu_morphChosen && menu_activePage == LOAD_PAGE && menu_saveOptions.category == SAVE_TYPE_MORPH;
@@ -1518,6 +1524,9 @@ void menu_uiTick()
 		menu_patternLedTimer = systick_ticks;
 		led_refreshPatternSelectLeds();
 	}
+
+	if(menu_messageRows && systick_ticks - menu_messageTimer > MESSAGE_TIME)
+		menu_endMessage();
 
 	if(menu_morphChosen && systick_ticks - sucessTimer > MORPH_CHOSEN_TIME)
 	{
@@ -2529,6 +2538,24 @@ void menu_repaintGeneric()
 }
 
 //-----------------------------------------------------------------
+void menu_showMessage(const char* top, const char* bottom)
+{
+	snprintf(menu_message[0], 17, "%-16s", top);
+	snprintf(menu_message[1], 17, "%-16s", bottom ? bottom : "");
+	menu_messageRows = bottom ? 2 : 1;
+	menu_messageTimer = systick_ticks;
+	menu_repaintAll();
+}
+//-----------------------------------------------------------------
+void menu_endMessage(void)
+{
+	if(menu_messageRows)
+	{
+		menu_messageRows = 0;
+		menu_repaintAll();
+	}
+}
+//-----------------------------------------------------------------
 // repaint the screen
 void menu_repaint()
 {
@@ -2547,6 +2574,10 @@ void menu_repaint()
 	{
 		randomMenu_repaintHeld(editDisplayBuffer);
 	}
+	else if(menu_messageRows == 2)
+	{
+		memcpy(editDisplayBuffer, menu_message, sizeof(menu_message));
+	}
 	else if(menu_activePage == LOAD_PAGE || menu_activePage==SAVE_PAGE)
 	{
 		//this is a special case because the load/save page differs from all the other pages
@@ -2559,21 +2590,9 @@ void menu_repaint()
 	}
 	else {
 		menu_repaintGeneric();
-		//the repeat that is held, above the values
-		const uint8_t repeat = buttonHandler_getRepeat();
-		if(menu_activePage == PERF_PAGE && buttonHandler_isRandomHitsHeld())
-			buttonHandler_getRandomHitsText(editDisplayBuffer[0]);
-		else if(menu_activePage == PERF_PAGE && buttonHandler_getReverseText(editDisplayBuffer[0]))
-			;
-		else if(repeat && menu_activePage == PERF_PAGE)
-		{
-			char text[17];
-			if(repeat == REPEAT_HALF_STEP)
-				snprintf(text, sizeof(text), "Repeat 1/2 step");
-			else
-				snprintf(text, sizeof(text), repeat == 1 ? "Repeat %u step" : "Repeat %u steps", repeat);
-			snprintf(editDisplayBuffer[0], 17, "%-16s", text);
-		}
+		//what is held, above the values
+		if(menu_activePage == PERF_PAGE && !buttonHandler_getHeldText(editDisplayBuffer[0]) && menu_messageRows)
+			memcpy(editDisplayBuffer[0], menu_message[0], 17);
 	}
 
 	//now send the changes from the edit buffer to the display
@@ -3739,6 +3758,7 @@ void menu_parseEncoder(int8_t inc, uint8_t button)
 		return; // nothing has changed. do nothing
 
 	screensaver_touch();
+	menu_endMessage();
 
 
 	//invert encoder
@@ -4285,9 +4305,11 @@ uint8_t menu_getSubPage()
 //-----------------------------------------------------------------
 void menu_switchPage(uint8_t pageNr)
 {
-	//leaving the engine menu: stop the KIT button blinking
+	//leaving the engine menu: stop the KIT button blinking, the random page: the MORPH button
 	if(menu_activePage == ENGINE_PAGE && pageNr != ENGINE_PAGE)
 		led_setBlinkLed(LED_STEP8, 0);
+	if(menu_activePage == RANDOM_PAGE && pageNr != RANDOM_PAGE)
+		led_setBlinkLed(LED_STEP9, 0);
 	if(menu_activePage == VOICE_LOAD_PAGE && pageNr != VOICE_LOAD_PAGE)
 		voiceLoad_leave();
 	menu_patternOverwriteTarget = NO_PATTERN;
@@ -4803,12 +4825,22 @@ static void menu_processSpecialCaseValues(uint16_t paramNr/*, const uint8_t *val
 	}
 }
 //-----------------------------------------------------------------
+static const uint8_t menu_rollHits[] = {1,1,2,4,8,16,24,32,48,64,128};	//rollRateNames in hits per bar
+//hits per bar of the roll, 0 = a single one
+uint8_t menu_getRollHits(void)
+{
+	const uint8_t value = activeParameters[PAR_ROLL];
+	if(value > ROLL_FREE_BASE)
+		return value - ROLL_FREE_BASE;
+	return value == 0 || value >= sizeof(menu_rollHits) ? 0 : menu_rollHits[value];
+}
+//-----------------------------------------------------------------
 //the roll rate: the list, with SHIFT every number of hits per bar from 1 to 128. Without SHIFT a free
 //rate goes to the next entry of the list in the direction of the turn.
 static uint8_t menu_stepRollRate(uint8_t value, int8_t inc)
 {
-	static const uint8_t listHits[] = {1,1,2,4,8,16,24,32,48,64,128};	//rollRateNames in hits per bar
-	const uint8_t last = sizeof(listHits) - 1;
+	const uint8_t* const listHits = menu_rollHits;
+	const uint8_t last = sizeof(menu_rollHits) - 1;
 	const uint8_t isFree = value > ROLL_FREE_BASE;
 	const uint8_t up = inc > 0;
 
@@ -5103,6 +5135,7 @@ static int16_t menu_accelerateKnob(int16_t diff, uint16_t paramNr)
 uint8_t menu_parseKnobValue(uint8_t potNr, int16_t diff)
 {
 	screensaver_touch();
+	menu_endMessage();
 	if(randomMenu_shown)
 	{
 		randomMenu_knob(potNr, buttonHandler_getShift() ? diff*8 : diff);

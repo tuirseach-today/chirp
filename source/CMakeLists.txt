@@ -31,7 +31,7 @@ project(OpenElixir-02
 # This modified version's own name and number, based on the version above: second line of the
 # start-up screen (16 characters with " (x.y)") and the update file name.
 set(LXR_EDITION "Chirp")
-set(LXR_EDITION_VERSION "1.6")
+set(LXR_EDITION_VERSION "1.7")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type (Debug or Release)" FORCE)

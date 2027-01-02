@@ -23,7 +23,7 @@ Chirp wouldn't exist without it. OpenElixir-02 is the firmware underneath, and m
 is tunefish777's work. If you want the original, or its latest version,
 **[get it here](https://github.com/tunefish777/openelixir-02)**.
 
-### ⬇️ [Download Chirp 1.6](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.6.zip)
+### ⬇️ [Download Chirp 1.7](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.7.zip)
 
 One small zip with the firmware, the manual as a PDF, install steps and an optional demo project. It's all
 you need.
@@ -80,11 +80,11 @@ The [full guide](docs/GUIDE.md) also covers the OpenElixir-02 features underneat
 **You install Chirp at your own risk.**
 
 1. Back up your SD card.
-2. [Download the zip](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.6.zip) and open it.
-3. Copy `LXR_OpenElixir-02_Chirp_1.6.img` to the top level of the card. Move any older `LXR` `.img` files
+2. [Download the zip](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.7.zip) and open it.
+3. Copy `LXR_OpenElixir-02_Chirp_1.7.img` to the top level of the card. Move any older `LXR` `.img` files
    into a folder, so there's only one at the top level.
 4. Switch the LXR off, insert the card, then hold the encoder while switching on until `LXR Updater` appears.
-5. Wait for `Update OK!`. The start-up screen should say `Chirp 1.6 (1.5)`.
+5. Wait for `Update OK!`. The start-up screen should say `Chirp 1.7 (1.5)`.
 
 To go back, install an official OpenElixir-02 or Erica Synths release the same way.
 

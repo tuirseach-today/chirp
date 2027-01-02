@@ -654,6 +654,16 @@ void led_clearAllBlinkLeds()
 	led_fastBlinkingLeds = 0;
 };
 //-------------------------------------------------------
+uint8_t led_isBlinking(const uint8_t ledNr)
+{
+	for(int i=0;i<NUM_OF_BLINKABLE_LEDS;i++)
+	{
+		if((led_blinkingLeds & (1<<i)) && led_blinkLedNumber[i] == ledNr)
+			return 1;
+	}
+	return 0;
+}
+//------------------------------------------------------------------------
 void led_setBlinkLed(const uint8_t ledNr, const uint8_t onOff)
 {
 	if(onOff)

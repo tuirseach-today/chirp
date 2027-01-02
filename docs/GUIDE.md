@@ -1,6 +1,6 @@
 # Chirp user guide
 
-Chirp 1.6 is unofficial firmware for the Erica Synths LXR-02, based on [OpenElixir-02 by tunefish777](https://github.com/tunefish777/openelixir-02) v1.5. This guide covers what both add to the stock machine. Features marked **T** (for tweaked) are only in Chirp.
+Chirp 1.7 is unofficial firmware for the Erica Synths LXR-02, based on [OpenElixir-02 by tunefish777](https://github.com/tunefish777/openelixir-02) v1.5. This guide covers what both add to the stock machine. Features marked **T** (for tweaked) are only in Chirp.
 
 Just want the new features? Read the shorter [Chirp manual](MANUAL.md).
 
@@ -72,6 +72,7 @@ The lit part buttons are the ones you can hear.
 - **Move the solo:** SHIFT + a different part.
 - **End it:** SHIFT + a soloed part. Your mutes return to how they were before the solo.
 - **Build back up:** during a solo, press parts without SHIFT to bring them in one at a time.
+- **Check it:** hold SHIFT during a solo and the display lists the parts you can hear.
 
 On every other page, SHIFT + part mutes instead of soloing.
 
@@ -86,7 +87,7 @@ On every other page, SHIFT + part mutes instead of soloing.
 
 ### Fills
 
-1. With the sequencer running, hold one of steps 1–7 to play a fill on that part.
+1. With the sequencer running, hold one of steps 1–7 to play a fill on that part. The display shows the part and the speed.
 2. Turn `rol` to change the speed. The list runs from one hit up to 128 per bar. Everything above 16 is T.
 3. To sweep hit by hit, keep the step held, then hold SHIFT and turn `rol`. It covers every number from 1 to 128 (T).
 
@@ -404,6 +405,10 @@ Turning a sound knob counts as a change. Morphing, tempo and the PERF page filte
 
 After you save a project into a different slot, you’re working in that new slot (T).
 
+### Go back to the saved kit and pattern
+
+Press SHIFT + RELOAD (step 13). It drops every change to the kit and pattern since you last saved them into their slots, and it can’t be undone.
+
 ### One part from another kit
 
 1. Press LOAD + step 1–7.
@@ -432,7 +437,7 @@ Each pattern remembers a kit. With `kcm` set to `Aut` on the third CONFIG screen
 5. Hold the encoder button and switch on. Keep holding until `LXR Updater` appears.
 6. Wait for `Update OK!`. The LXR restarts and loads your samples again, which takes a little longer.
 
-The start-up screen should say `Chirp 1.6 (1.5)`. The number in brackets is the OpenElixir version underneath.
+The start-up screen should say `Chirp 1.7 (1.5)`. The number in brackets is the OpenElixir version underneath.
 
 ### Go back
 

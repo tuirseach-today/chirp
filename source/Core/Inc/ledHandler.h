@@ -89,6 +89,7 @@ void led_setBlinkLed(const uint8_t ledNr, const uint8_t onOff);
 /** blink 4 times as fast as led_setBlinkLed, turn it off with led_setBlinkLed(ledNr, 0)*/
 void led_setFastBlinkLed(const uint8_t ledNr);
 void led_clearAllBlinkLeds();
+uint8_t led_isBlinking(uint8_t ledNr);
 
 /**this function needs to be called periodically to check if it is time to turn of a pulsed led*/
 void led_tickHandler();
