@@ -78,6 +78,11 @@ typedef struct OscStruct
 	uint8_t	smpHold;		// plays backwards: the volume envelope waits
 	float	smpGap;			// seconds until the next hit of the voice, 0 = unknown. A hit that plays
 							// backwards starts so far into the sample that it gets to its start then
+
+	//slide: the hit starts at the pitch of the last note and glides to its own
+	float	slide;			// frequency ratio, only while slideLeft
+	float	slideMul;		// its change per audio block
+	uint32_t slideLeft;		// blocks
 } OscInfo;
 //-----------------------------------------------------------
 
@@ -150,6 +155,10 @@ uint32_t osc_sampleFrames(const uint32_t frames, const float setting);
 //-----------------------------------------------------------
 /** set the played midi note.*/
 void osc_setBaseNote(OscInfo* osc, uint8_t baseNote);
+//the slide time of the osc_setBaseNote() calls that follow, 0 = none
+void osc_setNextSlide(const float seconds);
+//frequency ratio of the slide, called once per audio block
+float osc_calcSlide(OscInfo* osc);
 //-----------------------------------------------------------
 /** recalculate the frequency if either the base note or the offset note value changed*/
 void osc_recalcFreq(OscInfo* osc);

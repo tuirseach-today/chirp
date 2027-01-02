@@ -148,6 +148,7 @@ extern uint8_t frontPanel_sysexMode;
 #define SEQ_TRIGGER_GATE_MODE 0x39
 #define SEQ_ARP				  0x3A // OpenElixir-02: step arp of the active step (chord | direction, see ARP_CHORD_MASK)
 #define SEQ_STEP_REVERSE	  0x3B // reverse of the active step
+#define SEQ_STEP_SLIDE		  0x3C // slide of the active step, 0-7
 
 //SysEx
 #define SYSEX_REQUEST_STEP_DATA			0x01

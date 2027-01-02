@@ -6,6 +6,7 @@
  *	SHIFT + KIT		new random sounds
  *	SHIFT + PATTERN		new random patterns
  *	SHIFT + MORPH		vary the pattern
+ *	SHIFT + OSC		new melodies: notes for the hits of the pattern
  * and meanwhile:
  *	voice button		change this voice
  *	encoder button		change all voices
@@ -15,6 +16,13 @@
  * The random page (SHIFT + MORPH on its own) has the amounts on the knobs:
  *	var		steps added, removed and moved by a variation
  *	vel, flm, prb	velocity, flams and arps, probability (variations and new patterns)
+ *
+ * The melody page (SHIFT + OSC on its own) has what the knobs also do while SHIFT + OSC is held:
+ *	scl		scale. The note knob of the step page (nte) stays in it too, off = as usual
+ *	rng, dir	range, above and/or below C4
+ *	jmp		how far and how often it jumps
+ * and on its second screen (encoder, or OSC again):
+ *	sld, len	how many notes slide from the one before, for how many steps
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
@@ -30,10 +38,14 @@
 #include "main.h"
 #include "menu/menu.h"
 
-#define randomMenu_shown	(menu_activePage == RANDOM_PAGE)
+#define randomMenu_shown	(menu_activePage == RANDOM_PAGE || menu_activePage == MELODY_PAGE)
+//SHIFT + OSC; the other actions are the numbers of their step buttons
+#define RANDOM_MELODY	16
 
 void randomMenu_open(void);
-//action is the held button: SEQ_KIT, SEQ_PATTERN or SEQ_MORPH
+void randomMenu_openMelody(void);			//open already: the other screen
+void randomMenu_encoder(int8_t inc);
+//action is the held button: SEQ_KIT, SEQ_PATTERN, SEQ_MORPH or RANDOM_MELODY
 #define VOICE_ALL	NUM_TRACKS
 void randomMenu_hold(uint8_t action);						//just pressed
 void randomMenu_change(uint8_t action, uint8_t voice);		//0-6 or VOICE_ALL
@@ -44,5 +56,7 @@ void randomMenu_forgetKit(void);
 void randomMenu_forgetPattern(void);
 void randomMenu_knob(uint8_t knob, int16_t diff);
 void randomMenu_repaint(char lines[2][17]);
+void randomMenu_melodyKnob(uint8_t knob, int16_t diff);		//also while SHIFT + OSC is held
+uint8_t randomMenu_stepNote(uint8_t note, int16_t steps);		//the note knob
 
 #endif /* RANDOMMENU_H_ */

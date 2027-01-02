@@ -423,6 +423,11 @@ void frontPanel_parseData(uint8_t data)
 							menu_repaintAll();
 							break;
 
+						case SEQ_STEP_SLIDE:
+							activeParameters[PAR_STEP_SLIDE] = frontParser_midiMsg.data2;
+							menu_repaintAll();
+							break;
+
 						case SEQ_ARP:
 							activeParameters[PAR_STEP_CHORD] = frontParser_midiMsg.data2 & ARP_CHORD_MASK;
 							activeParameters[PAR_STEP_DIR] = (frontParser_midiMsg.data2 & ARP_DIR_DOWN) != 0;

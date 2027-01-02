@@ -1,7 +1,7 @@
 # Chirp
 
 Custom firmware for the Erica Synths LXR-02 drum machine, built for playing live. It adds your own
-samples, a randomiser, beat repeat and more to OpenElixir-02 v1.5.
+samples, a randomiser, a melody generator, beat repeat and more to OpenElixir-02 v1.5.
 
 > [!WARNING]
 > **Use Chirp at your own risk.** It's unofficial, it comes with no warranty, and it has only been tried on
@@ -15,7 +15,8 @@ samples, a randomiser, beat repeat and more to OpenElixir-02 v1.5.
 
 [![Chirp for the LXR-02: watch the video on YouTube](docs/video.jpg)](https://youtu.be/rsSgYmEVxy0)
 
-A 13-minute run through the new features, with the button combos on screen.
+A 13-minute run through the new features, with the button combos on screen. Melodies and slides came later,
+so they aren't in it.
 
 ### 🐟 Built on [OpenElixir-02 by tunefish777](https://github.com/tunefish777/openelixir-02)
 
@@ -23,7 +24,7 @@ Chirp wouldn't exist without it. OpenElixir-02 is the firmware underneath, and m
 is tunefish777's work. If you want the original, or its latest version,
 **[get it here](https://github.com/tunefish777/openelixir-02)**.
 
-### ⬇️ [Download Chirp 1.7](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.7.zip)
+### ⬇️ [Download Chirp 1.8](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.8.zip)
 
 One small zip with the firmware, the manual as a PDF, install steps and an optional demo project. It's all
 you need.
@@ -51,6 +52,11 @@ All the new features, step by step.
 - New sounds, new patterns or variations, for one part or all of them
 - Undo and redo through the last 8 changes
 
+**Melodies**
+- New tunes for the hits you already have, in minor, major, 7, minor pentatonic, Phrygian dominant or Hirajoshi
+- Choose the range, the direction and how much it jumps around
+- Slides between notes (portamento), in time with the tempo
+
 **Saving**
 - Save a morph between two kits as a new kit
 - A warning before you load another project over unsaved changes
@@ -69,6 +75,8 @@ Everything in OpenElixir-02 v1.5 is still there: see [its feature list](https://
 | Get a random sound | Hold SHIFT + KIT and press a part |
 | Get a random pattern | Hold SHIFT + PATTERN and press a part |
 | Vary the pattern | Hold SHIFT + MORPH and press a part |
+| Write a melody | Hold SHIFT + OSC and press a part |
+| Change the melody's scale | Hold SHIFT + OSC and turn the first knob |
 | Do any of those to every part at once | Keep holding and press the encoder |
 | Undo a random change | Keep holding and turn the encoder left |
 | Play your own sample | On the OSC page, turn `wav` past the last waveform |
@@ -81,11 +89,11 @@ The [full guide](docs/GUIDE.md) also covers the OpenElixir-02 features underneat
 **You install Chirp at your own risk.**
 
 1. Back up your SD card.
-2. [Download the zip](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.7.zip) and open it.
-3. Copy `LXR_OpenElixir-02_Chirp_1.7.img` to the top level of the card. Move any older `LXR` `.img` files
+2. [Download the zip](https://github.com/tuirseach-today/chirp/raw/main/Chirp-1.8.zip) and open it.
+3. Copy `LXR_OpenElixir-02_Chirp_1.8.img` to the top level of the card. Move any older `LXR` `.img` files
    into a folder, so there's only one at the top level.
 4. Switch the LXR off, insert the card, then hold the encoder while switching on until `LXR Updater` appears.
-5. Wait for `Update OK!`. The start-up screen should say `Chirp 1.7 (1.5)`.
+5. Wait for `Update OK!`. The start-up screen should say `Chirp 1.8 (1.5)`.
 
 To go back, install an official OpenElixir-02 or Erica Synths release the same way.
 

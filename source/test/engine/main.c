@@ -848,6 +848,21 @@ int main(int argc, char** argv)
 		argc--;
 	}
 #ifdef HAVE_VOICE_SLOTS
+#ifdef ARP_SLIDE_SHIFT
+	int slideTest(void);
+	if(argc >= 2 && strcmp(argv[1], "--slide") == 0)
+	{
+		mapPeripherals();
+#ifdef HAVE_SAMPLES
+		samples_init("/nonexistent");
+#endif
+		for(int i = 0; i < 6; i++) faders[i] = 1.f;
+		setJackSwitches(0xf);
+		soundengine_init();
+		loadKit(0);
+		return slideTest();
+	}
+#endif
 #ifdef OSC_PITCH_ALL_OFF
 	int pitchTest(const char* wavOut);
 	if(argc >= 2 && strcmp(argv[1], "--pitch") == 0)

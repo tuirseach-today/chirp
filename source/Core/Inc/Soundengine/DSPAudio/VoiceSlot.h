@@ -90,6 +90,8 @@ const uint8_t* slot_getOpenHat(void);
 void slot_lockOpenHat(const uint8_t par, const uint8_t value);
 /** the next hit of the track: its sample backwards or not, and the seconds until the hit after it (0 = unknown) */
 void slot_setNextHit(const uint8_t track, const uint8_t reverse, const float secondsToNext);
+//the next hit that is triggered slides to its note within this time
+void slot_setNextSlide(const float seconds);
 /** the other direction for the samples of these slots while it is held (bit 0 = slot 1) */
 void slot_setFlipped(const uint8_t slots);
 uint8_t slot_isFlipped(const uint8_t track);

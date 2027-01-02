@@ -53,6 +53,15 @@ static uint8_t rnd_percent(const uint32_t percent)
 	return (rnd_next()>>8) % 100 < percent;
 }
 //---------------------------------------------------
+uint8_t randomizer_range(const uint8_t lo, const uint8_t hi)
+{
+	return rnd_range(lo, hi);
+}
+uint8_t randomizer_percent(const uint32_t percent)
+{
+	return rnd_percent(percent);
+}
+//---------------------------------------------------
 #define RANGE_POINTS	5
 //a value between the outer points; each of the 4 sections is equally likely, so
 //points close together make their values more likely
@@ -487,7 +496,9 @@ static void randomizer_flam(const uint8_t pattern, const uint8_t track, const ui
 {
 	static const uint8_t flams[LIST_LEN] = {1,1,1,2,2,3,3,4};	//x2, x3, x4, x6
 	seq_patternSet.seq_stepTiming[pattern][track][step].flam = rnd_list(flams) & 0xf;
-	seq_patternSet.arp[pattern][track][step] = rnd_percent(50) ? ARP_REPEAT :
+	uint8_t* arp = &seq_patternSet.arp[pattern][track][step];
+	*arp &= ARP_SLIDE_MASK;
+	*arp |= rnd_percent(50) ? ARP_REPEAT :
 			(uint8_t)(rnd_range(ARP_MAJ, ARP_NUM_CHORDS-1) | (rnd_percent(50) ? ARP_DIR_DOWN : 0));
 }
 //---------------------------------------------------
@@ -596,7 +607,7 @@ static uint8_t randomizer_varyTrack(const uint8_t pattern, const uint8_t track, 
 			else
 			{
 				timing[s].flam = 0;
-				arp[s] = ARP_REPEAT;
+				arp[s] &= ARP_SLIDE_MASK;	//ARP_REPEAT
 			}
 		}
 		if(amounts[RANDOM_PROB] && s != 0 && rnd_percent(50))

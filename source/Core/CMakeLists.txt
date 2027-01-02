@@ -59,6 +59,7 @@ add_library(lxr_ui OBJECT
     Src/menu/voiceLoad.c
     Src/menu/randomMenu.c
     Src/Preset/Randomizer.c
+    Src/Preset/Melody.c
     Src/menu/menu.c
     Src/menu/menuUnits.c
     Src/menu/screensaver.c

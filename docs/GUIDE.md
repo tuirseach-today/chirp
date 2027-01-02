@@ -1,6 +1,6 @@
 # Chirp user guide
 
-Chirp 1.7 is unofficial firmware for the Erica Synths LXR-02, based on [OpenElixir-02 by tunefish777](https://github.com/tunefish777/openelixir-02) v1.5. This guide covers what both add to the stock machine. Features marked **T** (for tweaked) are only in Chirp.
+Chirp 1.8 is unofficial firmware for the Erica Synths LXR-02, based on [OpenElixir-02 by tunefish777](https://github.com/tunefish777/openelixir-02) v1.5. This guide covers what both add to the stock machine. Features marked **T** (for tweaked) are only in Chirp.
 
 Just want the new features? Read the shorter [Chirp manual](MANUAL.md).
 
@@ -32,10 +32,12 @@ The 16 step buttons double as function buttons: 1–7 are the parts, 8 KIT, 9 MO
 | Random sound | Hold SHIFT + KIT, press a part | T |
 | Random pattern | Hold SHIFT + PATTERN, press a part | T |
 | Vary the current pattern | Hold SHIFT + MORPH, press a part | T |
+| Write a melody | Hold SHIFT + OSC, press a part | T |
 | The same for all parts | Keep holding, click the encoder | T |
 | Undo and redo | Keep holding, turn the encoder | T |
 | Play a sample | OSC page, turn `wav` past the last waveform | T |
 | Reverse a sample on one step | Step settings, turn on `rev` | T |
+| Slide to a step’s note | Step settings, turn up `sld` | T |
 | Change a part’s engine | Select the part, press and release SHIFT + KIT |  |
 | Step settings | Press VOICE again, then a step |  |
 | Euclid generator | SHIFT + PERF |  |
@@ -183,6 +185,41 @@ A random pattern keeps the length the part already has, and a fresh pattern has 
 - Save the kit or pattern if you like the result. Loading another one discards it.
 - CL HH and OP HH share one sound, so a new sound for one changes both. Their patterns are separate.
 - A new pattern clears that part’s step automation.
+
+## Melodies and slides (T)
+
+Hold SHIFT + OSC to give a part’s hits new notes. It works like the randomiser: press a part, or click the encoder for all of them, and turn the encoder to undo and redo. The rhythm, velocity and everything else about the steps stay the same.
+
+C plays a sound or sample at its own pitch, and every scale starts there. The display shows the first notes of the new melody.
+
+### Scale, range and jumps
+
+Turn the knobs while you hold OSC, or press and release SHIFT + OSC to open the same settings as a page.
+
+| Knob | What it sets |
+| --- | --- |
+| `scl` | `off`, `min` minor, `maj` major, `7` (C E G A#), `pen` minor pentatonic, `phr` Phrygian dominant, `hir` Hirajoshi |
+| `rng` | How far it goes: half an octave, or 1, 2 or 3 octaves |
+| `dir` | `up` from C, `dwn` from C, or `+/-` for half of the range each way |
+| `jmp` | 0 moves in small steps, 100 leaps around. It also repeats fewer notes as you turn it up |
+
+The scale starts off, and the first melody sets it to minor. With a scale on, the step setting `nte` skips the notes outside it. Turn `scl` back to `off` to use every note.
+
+### Slides
+
+A slide starts a note at the pitch the part has now and glides to its own.
+
+Press OSC again on the melody page, or turn the encoder, for `sld` (how many notes of a new melody slide, in %) and `len` (how long a slide takes, in steps). To set one yourself, use `sld` in the [step settings](#step-settings).
+
+Slide times follow the tempo. In a flam, the slide carries on through the repeats. In an arp, every note slides.
+
+### Good to know
+
+- Save the pattern to keep the notes and slides. The melody settings go back to normal when you switch off.
+- A new melody replaces the slides on that part.
+- Samples playing backwards don’t slide.
+- CL HH and OP HH are one sound, so each slides from whichever played last.
+- At 32 steps or more, later bars repeat the first ones with small changes.
 
 ## Samples (T)
 
@@ -358,6 +395,7 @@ Press VOICE again for step mode, press a step, then turn the encoder through its
 | `chd` | Turns a flam into an arp. `Rep` repeats one note; the rest are chords |
 | `dir` | Arp up or down |
 | `dst` and `val` | Changes one setting for this step only. There are two pairs |
+| `sld` | Slides from the last note to this one: `off`, or from 1/4 to 16 steps (T) |
 
 `dst` works for most sound settings, so you can use it for filter, pitch or decay as well as sample start points. `off` means the pair isn’t doing anything.
 
@@ -437,7 +475,7 @@ Each pattern remembers a kit. With `kcm` set to `Aut` on the third CONFIG screen
 5. Hold the encoder button and switch on. Keep holding until `LXR Updater` appears.
 6. Wait for `Update OK!`. The LXR restarts and loads your samples again, which takes a little longer.
 
-The start-up screen should say `Chirp 1.7 (1.5)`. The number in brackets is the OpenElixir version underneath.
+The start-up screen should say `Chirp 1.8 (1.5)`. The number in brackets is the OpenElixir version underneath.
 
 ### Go back
 
@@ -445,7 +483,7 @@ Move the version you want from `OLD_FW` to the top level, move the current one o
 
 Your projects still load on older firmware. Parts that use a sample, the Modal engine or a changed engine won’t sound right there.
 
-Turn off any `rev` steps before you go back. Older versions read them as a wrong note. Before 1.4, the open hat plays the closed hat’s sample.
+Turn off any `rev` steps before you go back. Older versions read them as a wrong note. Versions before 1.8 ignore slides. Before 1.4, the open hat plays the closed hat’s sample.
 
 ### If something isn’t right
 

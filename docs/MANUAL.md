@@ -12,7 +12,7 @@ Chirp is built on **[OpenElixir-02 by tunefish777](https://github.com/tunefish77
 - [Before you start](#before-you-start)
 - Playing live: [solo](#solo) · [fast fills](#fast-fills) · [beat repeat](#beat-repeat) ·
   [live reverse](#live-reverse) · [random hits](#random-hits) · [pattern pitch](#pattern-pitch)
-- Making new material: [randomiser](#randomiser)
+- Making new material: [randomiser](#randomiser) · [melodies](#melodies) · [slides](#slides)
 - Your own sounds: [load samples](#load-your-samples) · [play them](#play-a-sample) ·
   [reverse one step](#reverse-one-step) · [two different hats](#two-different-hats)
 - Saving: [save a morph](#save-a-morph-as-a-kit) · [unsaved changes](#unsaved-changes)
@@ -149,6 +149,51 @@ Press VOICE or PERF to leave it.
 | `flm` | how many steps get a flam or arp |
 | `prb` | how many steps only play some of the time |
 
+## Melodies
+
+Gives a part's hits new notes. Your rhythm stays as it is.
+
+1. Hold SHIFT, then hold OSC. You can let go of SHIFT now.
+2. Press a part to give it a melody. Press again for another.
+3. **To write one for every part, press the encoder.**
+4. Turn the encoder left to undo, or right to redo.
+
+The part needs some hits first. Tuned sounds work best, and C plays your sound at its own pitch.
+
+While you hold OSC, the knobs change what you get:
+
+| Knob | What it sets |
+| --- | --- |
+| 1 | scale: minor, major, 7, minor pentatonic, Phrygian dominant or Hirajoshi |
+| 2 | range: half an octave, or 1 to 3 octaves |
+| 3 | direction: up from C, down from C, or both |
+| 4 | jumps: low moves in small steps, high leaps around |
+
+Press and release SHIFT + OSC to open these on a page of their own. The scale starts off, and your first
+melody sets it to minor.
+
+**Save the pattern** to keep a melody. The knob settings go back to normal when you switch off.
+
+**Writing your own:** with a scale on, a step's note setting `nte` skips the notes that aren't in it.
+
+## Slides
+
+A slide starts a note at the pitch of the one before and glides to its own. It's also called portamento.
+
+**In your melodies:**
+
+1. Press and release SHIFT + OSC, then press OSC again.
+2. Turn `sld` to set how many notes slide, and `len` to set how long a slide takes.
+3. Write a new melody. The notes you already have don't change.
+
+**On one step:**
+
+1. Press VOICE again for step mode, then press a step.
+2. Turn the encoder past `dst` and `val` to `sld`, and turn the first knob. It goes from a quarter of a step
+   to 16 steps.
+
+A new melody replaces the slides on that part. Samples playing backwards don't slide.
+
 ---
 
 # Your own sounds
@@ -238,5 +283,6 @@ To save everything yourself, press SAVE + PROJECT.
 | `No room, skip` appears | your samples add up to more than 5.9 seconds |
 | A kit plays the wrong sample | the samples have changed since it was saved |
 | A random change went too far | hold the same button and turn the encoder left |
+| `nte` skips notes | hold SHIFT + OSC and turn the first knob down to `off` |
 
 To install Chirp or go back to another firmware, see the [front page](../README.md#install).

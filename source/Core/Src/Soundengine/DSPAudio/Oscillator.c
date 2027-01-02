@@ -911,11 +911,47 @@ float osc_pitchAll(const float f)
 	return f*ratio < top ? f*ratio : top;
 }
 //-----------------------------------------------------------
+static float osc_nextSlide = 0;
+void osc_setNextSlide(const float seconds)
+{
+	osc_nextSlide = seconds;
+}
+//-----------------------------------------------------------
+//a new note: where the slide starts. Before baseNote is changed
+static void osc_startSlide(OscInfo* osc, const uint8_t note)
+{
+	//the pitch it has now, maybe still on the way to the last note
+	const float now = osc->slideLeft ? osc->slide : 1.f;
+	//the same note again (a flam): the slide goes on
+	if(osc_nextSlide > 0 && osc->slideLeft && osc->baseNote == note)
+		return;
+	osc->slideLeft = 0;
+	if(osc_nextSlide <= 0 || osc->baseNote == 0)
+		return;	//(0: nothing was played yet)
+	const float ratio = now * powf(2.f, (osc->baseNote - note)/12.f);
+	if(ratio > 0.999f && ratio < 1.001f)
+		return;
+	const float blocks = osc_nextSlide * (REAL_FS/OUTPUT_DMA_SIZE);
+	osc->slideLeft = blocks < 1 ? 1 : (uint32_t)blocks;
+	osc->slide = ratio;
+	osc->slideMul = powf(ratio, -1.f/osc->slideLeft);
+}
+//-----------------------------------------------------------
+float osc_calcSlide(OscInfo* osc)
+{
+	if(!osc->slideLeft)
+		return 1.f;
+	const float ratio = osc->slide;
+	osc->slide *= osc->slideMul;
+	osc->slideLeft--;
+	return ratio;
+}
+//-----------------------------------------------------------
 void osc_setFreq(OscInfo* osc)
 {
 	//The pitch envelope and the snap belong to the attack. A sample that plays backwards ends with
 	//its attack, and they would move the point where that happens
-	float pitchMod = osc->pitchMod;
+	float pitchMod = osc->pitchMod * osc_calcSlide(osc);	//(nor does it slide)
 	if(osc->waveform >= NUM_OSC_WAVEFORMS && osc->smpBack != osc->smpFlip)
 		pitchMod = 1.f;
 	osc_applyFreq(osc, osc_pitchAll(osc->freq*pitchMod*osc->modNodeValue));
@@ -938,6 +974,7 @@ void osc_setFreqFixed(OscInfo* osc)
 	 if(note<0)note=0;
 
 	 osc->freq = MidiNoteFrequencies[note]*cent;
+	 osc_startSlide(osc, baseNote);
 	 osc->baseNote = baseNote;
 
 	 //called at every trigger: a sample starts again with the next block

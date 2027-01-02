@@ -155,7 +155,14 @@ static void slot_chooseHat(VoiceSlot* s, const uint8_t open)
 //reverse: set by the sequencer right before it triggers, for this hit only
 static uint8_t slot_nextReverse = 0;
 static float slot_nextGap = 0;
+static float slot_nextSlide = 0;
 static volatile uint8_t slot_flipped = 0;
+
+void slot_setNextSlide(const float seconds)
+{
+	slot_nextSlide = seconds;
+}
+//---------------------------------------------------
 
 void slot_setNextHit(const uint8_t track, const uint8_t reverse, const float secondsToNext)
 {
@@ -188,6 +195,8 @@ void slot_trigger(const uint8_t track, const uint8_t vel, const uint8_t note)
 	if(slot == NUM_VOICE_SLOTS-1)
 		slot_chooseHat(s, second);
 
+	osc_setNextSlide(slot_nextSlide);
+	slot_nextSlide = 0;
 	switch(s->engine)
 	{
 	case ENGINE_SNARE:	Snare_trigger(&s->u.snare, vel, note);				break;

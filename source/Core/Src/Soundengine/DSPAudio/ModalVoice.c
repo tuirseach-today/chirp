@@ -93,7 +93,7 @@ void Modal_calcAsync(ModalVoice* v)
 		const float snapVal = SnapEg_calc(&v->snapEg, v->transGen.pitch);
 		v->osc.pitchMod += snapVal * v->transGen.volume;
 	}
-	modal_setFrequency(&v->res, osc_pitchAll(v->osc.freq * v->osc.pitchMod * v->osc.modNodeValue));
+	modal_setFrequency(&v->res, osc_pitchAll(v->osc.freq * v->osc.pitchMod * v->osc.modNodeValue * osc_calcSlide(&v->osc)));
 
 	if(start)
 		Modal_restart(v);

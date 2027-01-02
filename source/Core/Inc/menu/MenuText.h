@@ -45,6 +45,7 @@
 #define MENU_AUDIO_OUT_FX	26
 #define MENU_STEP_CHORD		27
 #define MENU_STEP_DIR		28
+#define MENU_STEP_SLIDE		31
 //29, 30: MENU_MODAL_EXCITER, MENU_MODAL_PARTIALS in menu.h (also used by Preset/KitEngines.c)
 
 //-----------------------------------------------------------------
@@ -92,6 +93,12 @@ const char stepDirNames[][4] =
 	{2},		//number of entries
 	{"Up"},
 	{"Dn"},
+};
+//steps, see seq_slideSteps
+const char stepSlideNames[][4] =
+{
+	{8},		//number of entries
+	{"off"}, {"1/4"}, {"1/2"}, {"1"}, {"2"}, {"4"}, {"8"}, {"16"},
 };
 //Modal engine (OpenElixir-02): exciter (enum ModalExciter) and number of partials
 const char modalExciterNames[][4] =
@@ -475,6 +482,10 @@ const char stepChordLongNames[][5] =
 {
 	{"Rep"}, {"Maj"}, {"Min"}, {"Dim"}, {"Aug"}, {"Maj7"}, {"Min7"}, {"Dim7"}, {"Aug7"},
 };
+const char stepSlideLongNames[][9] =
+{
+	{"Off"}, {"1/4 step"}, {"1/2 step"}, {"1 step"}, {"2 steps"}, {"4 steps"}, {"8 steps"}, {"16 steps"},
+};
 const char stepDirLongNames[][5] =
 {
 	{"Up"}, {"Down"},
@@ -604,6 +615,7 @@ const char shortNames[][4]  =
 	{"len"},
 	{"pit"},
 	{"rev"},
+	{"sld"},
 
 };
 //-----------------------------------------------------------------
@@ -756,6 +768,7 @@ const char longNames[][16] =
 	{"Length"},
 	{"Pattern pitch"},
 	{"Reverse"},
+	{"Slide"},
 };
 
 

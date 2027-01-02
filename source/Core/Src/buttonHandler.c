@@ -987,7 +987,7 @@ static void buttonHandler_setTrackRotation(uint8_t seqButtonPressed)
 }
 */
 //--------------------------------------------------------
-//SHIFT + KIT, PATTERN or MORPH is held: voice buttons, encoder and RELOAD have the functions in
+//SHIFT + KIT, PATTERN, MORPH or OSC (RANDOM_MELODY) is held: voice buttons, encoder and RELOAD have the functions in
 //randomMenu.h. The menus of these combinations open on release if nothing else was pressed
 #define NO_RANDOM_BUTTON	0xff
 static uint8_t buttonHandler_randomButton = NO_RANDOM_BUTTON;
@@ -995,9 +995,14 @@ static uint8_t buttonHandler_randomUsed = 0;
 static uint16_t buttonHandler_randomStepsDown = 0;	//pressed meanwhile: the release must not toggle a step
 static uint8_t buttonHandler_randomBlinks = 0;		//its light blinks for the held button, not for a page
 //--------------------------------------------------------
+static uint8_t buttonHandler_randomLed(const uint8_t button)
+{
+	return button == RANDOM_MELODY ? led_idx2SelectLed(0) : led_idx2StepLed(button);
+}
+//--------------------------------------------------------
 static void buttonHandler_holdRandomButton(const uint8_t button)
 {
-	const uint8_t led = led_idx2StepLed(button);
+	const uint8_t led = buttonHandler_randomLed(button);
 	buttonHandler_randomButton = button;
 	buttonHandler_randomUsed = 0;
 	buttonHandler_randomBlinks = !led_isBlinking(led);
@@ -1009,7 +1014,7 @@ static void buttonHandler_holdRandomButton(const uint8_t button)
 static void buttonHandler_releaseRandomButton(void)
 {
 	if(buttonHandler_randomBlinks)
-		led_setBlinkLed(led_idx2StepLed(buttonHandler_randomButton), 0);
+		led_setBlinkLed(buttonHandler_randomLed(buttonHandler_randomButton), 0);
 	buttonHandler_randomBlinks = 0;
 	buttonHandler_randomButton = NO_RANDOM_BUTTON;
 }
@@ -1030,6 +1035,12 @@ void buttonHandler_randomEncoder(const int8_t inc, const uint8_t clicked)
 		randomMenu_history(buttonHandler_randomButton, inc);
 }
 //--------------------------------------------------------
+void buttonHandler_melodyKnob(const uint8_t knob, const int16_t diff)
+{
+	buttonHandler_randomUsed = 1;
+	randomMenu_melodyKnob(knob, diff);
+}
+//--------------------------------------------------------
 static void buttonHandler_openRandomMenu(const uint8_t button)
 {
 	switch(button)
@@ -1040,6 +1051,9 @@ static void buttonHandler_openRandomMenu(const uint8_t button)
 	case SEQ_MORPH:
 		randomMenu_open();
 		break;
+	case RANDOM_MELODY:
+		randomMenu_openMelody();
+		break;
 	case SEQ_PATTERN:	//pattern select mode
 		buttonHandler_stateMemory.selectButtonMode = SELECT_MODE_PATTERN;
 		menu_switchPage(PATTERN_LOAD_PAGE);
@@ -1047,6 +1061,15 @@ static void buttonHandler_openRandomMenu(const uint8_t button)
 	default:
 		break;
 	}
+}
+//--------------------------------------------------------
+static void buttonHandler_randomButtonReleased(void)
+{
+	const uint8_t button = buttonHandler_randomButton;
+	buttonHandler_releaseRandomButton();
+	menu_repaintAll();
+	if(!buttonHandler_randomUsed)
+		buttonHandler_openRandomMenu(button);
 }
 //--------------------------------------------------------
 //random hits (performance page): PERF held, then MORPH (step 9) held
@@ -1698,10 +1721,7 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 	}
 	if(buttonHandler_randomButton == seqButtonPressed)
 	{
-		buttonHandler_releaseRandomButton();
-		menu_repaintAll();
-		if(!buttonHandler_randomUsed)
-			buttonHandler_openRandomMenu(seqButtonPressed);
+		buttonHandler_randomButtonReleased();
 		return;
 	}
 	if(buttonHandler_randomStepsDown & (1 << seqButtonPressed))
@@ -1775,6 +1795,24 @@ static void buttonHandler_seqButtonReleased(uint8_t seqButtonPressed)
 // one of the 8 part buttons is pressed
 static void buttonHandler_selectButtonPressed(uint8_t partNr)
 {
+	//SHIFT + OSC: melodies
+	if(buttonHandler_randomButton == RANDOM_MELODY)
+	{
+		buttonHandler_randomUsed = 1;	//another page button: nothing
+		return;
+	}
+	if(partNr == 0 && menu_activePage == MELODY_PAGE && !buttonHandler_getShift() && buttonHandler_randomButton == NO_RANDOM_BUTTON)
+	{
+		randomMenu_openMelody();	//its other screen
+		return;
+	}
+	if(partNr == 0 && buttonHandler_getShift() && copyClear_Mode == MODE_NONE)
+	{
+		if(buttonHandler_randomButton == NO_RANDOM_BUTTON)
+			buttonHandler_holdRandomButton(RANDOM_MELODY);
+		return;
+	}
+
 	//if in step mode, return to voice/edit mode
 	if(buttonHandler_stateMemory.selectButtonMode == SELECT_MODE_STEP)
 	{
@@ -1829,6 +1867,12 @@ static void buttonHandler_selectButtonPressed(uint8_t partNr)
 // one of the 8 part buttons is released
 static void buttonHandler_partButtonReleased(uint8_t partNr)
 {
+	if(buttonHandler_randomButton == RANDOM_MELODY)
+	{
+		if(partNr == 0)
+			buttonHandler_randomButtonReleased();
+		return;
+	}
 	if (copyClear_Mode >= MODE_COPY_PATTERN) {
 
 	} else {
@@ -2062,6 +2106,9 @@ void buttonHandler_buttonPressed(uint8_t buttonNr) {
 						dst->param2Val	= src->param2Val;
 						dst->prob		= src->prob;
 						dst->volume		= src->volume;
+						//the slide belongs to the note
+						uint8_t* const arp = seq_patternSet.arp[seq_activePattern][menu_getActiveVoice()];
+						arp[menu_activeBar*16+k] = (uint8_t)((arp[menu_activeBar*16+k] & ~ARP_SLIDE_MASK) | (arp[(menu_activeBar-1)*16+k] & ARP_SLIDE_MASK));
 					}
 
 					/*

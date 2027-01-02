@@ -194,6 +194,7 @@ void buttonHandler_randomHitsEncoder(int8_t inc);
 //--------------------------------------------------------
 void buttonHandler_setRunStopState(uint8_t running);
 //SHIFT + KIT, PATTERN or MORPH is held (randomMenu.h): that button, otherwise 0xff
+void buttonHandler_melodyKnob(uint8_t knob, int16_t diff);	//knob turned while SHIFT + OSC is held
 uint8_t buttonHandler_getRandomButton(void);
 void buttonHandler_randomEncoder(int8_t inc, uint8_t clicked);
 

@@ -114,6 +114,11 @@ typedef struct PatternSettingsStruct
 //like a stock flam), direction (bit 4)
 #define ARP_CHORD_MASK	0x0F
 #define ARP_DIR_DOWN	0x10
+//bits 5-7: slide, the step starts at the pitch the voice has and glides to its own note. 0 = off, otherwise
+//the time in seq_slideSteps
+#define ARP_SLIDE_SHIFT	5
+#define ARP_SLIDE_MASK	0xE0
+#define NUM_SLIDES		8
 enum ArpChordEnum
 {
 	ARP_REPEAT,

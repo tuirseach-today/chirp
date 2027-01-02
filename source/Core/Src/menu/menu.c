@@ -296,6 +296,7 @@ const Name valueNames[NUM_NAMES] =
 		{SHORT_SMP_LENGTH, CAT_OSC, LONG_SMP_LENGTH},/*TEXT_SMP_LENGTH*/
 		{SHORT_PITCH_ALL, CAT_PERF, LONG_PITCH_ALL},/*TEXT_PITCH_ALL*/
 		{SHORT_STEP_REVERSE, CAT_STEP, LONG_STEP_REVERSE},/*TEXT_STEP_REVERSE*/
+		{SHORT_STEP_SLIDE, CAT_STEP, LONG_STEP_SLIDE},/*TEXT_STEP_SLIDE*/
 
 
 };
@@ -578,7 +579,7 @@ const enum Datatypes PROGMEM parameter_dtypes[NUM_PARAMS] = {
 	    /*PAR_DJ_FILTER*/ 		DTYPE_PM63,
 	    /*PAR_DJ_RESO*/ 		DTYPE_0B127,
 	    /*PAR_STEP_DIR*/ 		DTYPE_MENU | (MENU_STEP_DIR<<8),
-	    /*PAR_TRACK_ROTATION*/  DTYPE_1B16,  //**PATROT this is not shown in menu, but if it were it would really be 0 to 15
+	    /*PAR_STEP_SLIDE*/		DTYPE_MENU | (MENU_STEP_SLIDE<<8),
 		/*PAR_STEP_FLAM*/ 		DTYPE_MENU | (MENU_STEP_FLAM<<8),							//251
 		/*PAR_STEP_SHIFT*/		DTYPE_MENU | (MENU_STEP_SHIFT<<8),
 	    /*PAR_BPM*/ 			DTYPE_0B255,							//251 
@@ -3492,6 +3493,9 @@ static uint8_t getMaxEntriesForMenu(uint8_t menuId)
 	case MENU_STEP_DIR:
 		return stepDirNames[0][0];
 
+	case MENU_STEP_SLIDE:
+		return stepSlideNames[0][0];
+
 	case MENU_MODAL_EXCITER:
 		return modalExciterNames[0][0];
 
@@ -3629,6 +3633,10 @@ static void getMenuItemNameForValue(const uint8_t menuId, const uint8_t curParmV
 		p = MENU_ITEM(stepDirNames);
 		break;
 
+	case MENU_STEP_SLIDE:
+		p = MENU_ITEM(stepSlideNames);
+		break;
+
 	case MENU_MODAL_EXCITER:
 		p = MENU_ITEM(modalExciterNames);
 		break;
@@ -3666,6 +3674,7 @@ static const char* getMenuItemLongName(const uint8_t menuId, const uint8_t curPa
 	case MENU_DELAY:			return LONG_ITEM(delayNames, delayLongNames);
 	case MENU_STEP_CHORD:		return LONG_ITEM(stepChordNames, stepChordLongNames);
 	case MENU_STEP_DIR:			return LONG_ITEM(stepDirNames, stepDirLongNames);
+	case MENU_STEP_SLIDE:		return LONG_ITEM(stepSlideNames, stepSlideLongNames);
 	case MENU_PAT_MODE:			return LONG_ITEM(patModeNames, patModeLongNames);
 	case MENU_MIDI_ROUTING:		return LONG_ITEM(midiRoutingNames, midiRoutingLongNames);
 	case MENU_MIDI_FILTERING:	return LONG_ITEM(midiFilterNames, midiFilterLongNames);
@@ -3825,6 +3834,7 @@ void menu_parseEncoder(int8_t inc, uint8_t button)
 			voiceLoad_encoder(inc);
 			return;
 		} else if(randomMenu_shown) {
+			randomMenu_encoder(inc);
 			return;
 		} else if(copyClear_isClearModeActive()) {
 			//encoder selects clear target
@@ -3924,7 +3934,9 @@ static void menu_encoderChangeParameter(int8_t inc)
 	}
 
 	//increase parameter value
-	if(inc>0) //positive increase
+	if(paramNr == PAR_STEP_NOTE)
+		*paramValue = randomMenu_stepNote(*paramValue, inc);	//in the scale
+	else if(inc>0) //positive increase
 	{
 		if(*paramValue != 255) //omit wrap for 0B255 dtypes
 			*paramValue = (uint8_t)(*paramValue + inc);
@@ -4310,6 +4322,8 @@ void menu_switchPage(uint8_t pageNr)
 		led_setBlinkLed(LED_STEP8, 0);
 	if(menu_activePage == RANDOM_PAGE && pageNr != RANDOM_PAGE)
 		led_setBlinkLed(LED_STEP9, 0);
+	if(menu_activePage == MELODY_PAGE && pageNr != MELODY_PAGE)
+		led_setBlinkLed(led_idx2SelectLed(0), 0);
 	if(menu_activePage == VOICE_LOAD_PAGE && pageNr != VOICE_LOAD_PAGE)
 		voiceLoad_leave();
 	menu_patternOverwriteTarget = NO_PATTERN;
@@ -4756,6 +4770,10 @@ void menu_parseGlobalParam(uint16_t paramNr, uint8_t value)
 		frontPanel_sendData(SEQ_CC,SEQ_STEP_REVERSE,value);
 		break;
 
+	case PAR_STEP_SLIDE:
+		frontPanel_sendData(SEQ_CC,SEQ_STEP_SLIDE,value);
+		break;
+
 
 	case PAR_ACTIVE_STEP:
 		frontPanel_sendData(SEQ_CC,SEQ_REQUEST_STEP_PARAMS,value);
@@ -4892,6 +4910,8 @@ static uint8_t limitPotValue(int8_t diff, uint16_t paramNr)
 		return menu_stepPitchAll(activeParameters[PAR_PITCH_ALL], diff);
 	if(paramNr == PAR_ROLL)
 		return menu_stepRollRate(activeParameters[PAR_ROLL], diff);
+	if(paramNr == PAR_STEP_NOTE)
+		return randomMenu_stepNote(activeParameters[PAR_STEP_NOTE], diff);
 
 	uint8_t originalValue;
 	if(paramNr >= END_OF_SOUND_PARAMETERS)
@@ -5136,9 +5156,14 @@ uint8_t menu_parseKnobValue(uint8_t potNr, int16_t diff)
 {
 	screensaver_touch();
 	menu_endMessage();
+	if(buttonHandler_getRandomButton() == RANDOM_MELODY)
+	{
+		buttonHandler_melodyKnob(potNr, diff);
+		return 1;
+	}
 	if(randomMenu_shown)
 	{
-		randomMenu_knob(potNr, buttonHandler_getShift() ? diff*8 : diff);
+		randomMenu_knob(potNr, diff);
 		return 1;
 	}
 	preset_touchTimer(PRESET_KIT_TIMER);

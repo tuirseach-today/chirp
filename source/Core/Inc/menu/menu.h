@@ -129,6 +129,7 @@ enum PageNames
 	ENGINE_PAGE,	//engine menu (OpenElixir-02), drawn by engineMenu.c
 	VOICE_LOAD_PAGE,	//load a voice from another kit (OpenElixir-02), drawn by voiceLoad.c
 	RANDOM_PAGE,		//random kits and pattern variations, drawn by randomMenu.c
+	MELODY_PAGE,		//scale and range of the melodies, drawn by randomMenu.c
 
 	//must be last... special case
 	//CLEAR_PAGE,
@@ -309,6 +310,7 @@ enum NamesEnum
 	TEXT_SMP_LENGTH,
 	TEXT_PITCH_ALL,
 	TEXT_STEP_REVERSE,
+	TEXT_STEP_SLIDE,
 
 
 	NUM_NAMES
@@ -434,7 +436,8 @@ enum shortNamesEnum
 	SHORT_SMP_START,
 	SHORT_SMP_LENGTH,
 	SHORT_PITCH_ALL,
-	SHORT_STEP_REVERSE
+	SHORT_STEP_REVERSE,
+	SHORT_STEP_SLIDE
 
 	
 };
@@ -585,7 +588,8 @@ enum longNamesEnum
 	LONG_SMP_START,
 	LONG_SMP_LENGTH,
 	LONG_PITCH_ALL,
-	LONG_STEP_REVERSE
+	LONG_STEP_REVERSE,
+	LONG_STEP_SLIDE
 	
 };
 

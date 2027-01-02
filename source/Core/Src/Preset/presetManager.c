@@ -151,8 +151,8 @@ static void preset_readPatternArp(uint8_t arp[NUM_TRACKS][NUM_STEPS], uint8_t* n
 		for(uint8_t stp=0; stp<NUM_STEPS; stp++)
 		{
 			if((arp[trk][stp] & ARP_CHORD_MASK) >= ARP_NUM_CHORDS)
-				arp[trk][stp] = ARP_REPEAT;
-			arp[trk][stp] &= ARP_CHORD_MASK | ARP_DIR_DOWN;
+				arp[trk][stp] &= ARP_SLIDE_MASK;	//ARP_REPEAT
+			arp[trk][stp] &= ARP_CHORD_MASK | ARP_DIR_DOWN | ARP_SLIDE_MASK;
 		}
 	}
 	uint8_t flag = 0;

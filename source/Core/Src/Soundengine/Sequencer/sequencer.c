@@ -1463,9 +1463,15 @@ static float seq_ticksToNextHit(const uint8_t track, const uint8_t idx)
 	}
 	return 0;
 }
+//how long a slide takes, in steps
+static const float seq_slideSteps[NUM_SLIDES] = { 0, 0.25f, 0.5f, 1, 2, 4, 8, 16 };
 //before a hit of a step
-static void seq_prepareReverse(const uint8_t track, const uint8_t step, const uint8_t pattern, const uint8_t idx)
+static void seq_prepareHit(const uint8_t track, const uint8_t step, const uint8_t pattern, const uint8_t idx)
 {
+	const uint8_t slide = seq_patternSet.arp[pattern][track][step] >> ARP_SLIDE_SHIFT;
+	if(slide)
+		slot_setNextSlide(seq_slideSteps[slide]*24 * seq_secondsPerTick());
+
 	const uint8_t reverse = seq_patternSet.seq_subStepPattern[pattern][track][step].note & STEP_NOTE_REVERSE;
 	if(!reverse && !slot_isFlipped(track))
 		return;
@@ -1547,7 +1553,7 @@ void seq_processFlam(uint8_t idx)
 				chokeNext = 1;
 				const uint8_t vol = seq_patternSet.seq_subStepPattern[nextPattern][track][nextStep].volume&STEP_VOLUME_MASK;
 				const uint8_t note = seq_arpNote(track, nextStep, STEP_NEXT, idx, nextPattern);
-				seq_prepareReverse(track, nextStep, nextPattern, idx);
+				seq_prepareHit(track, nextStep, nextPattern, idx);
 				seq_triggerVoice(track,vol,note);
 			}
 			else if((currentActive) && (chokeNext == 0))
@@ -1556,7 +1562,7 @@ void seq_processFlam(uint8_t idx)
 				chokeCurrent = 1;
 				const uint8_t vol = seq_patternSet.seq_subStepPattern[pattern][track][currentStep].volume&STEP_VOLUME_MASK;
 				const uint8_t note = seq_arpNote(track, currentStep, STEP_CURRENT, idx, pattern);
-				seq_prepareReverse(track, currentStep, pattern, idx);
+				seq_prepareHit(track, currentStep, pattern, idx);
 				seq_triggerVoice(track,vol,note);
 			}
 			else if((prevActive) && (chokeNext == 0) && (chokeCurrent == 0))
@@ -1564,7 +1570,7 @@ void seq_processFlam(uint8_t idx)
 				lastWasNoteOn[track] = 1;
 				const uint8_t vol = seq_patternSet.seq_subStepPattern[prevPattern][track][prevStep].volume&STEP_VOLUME_MASK;
 				const uint8_t note = seq_arpNote(track, prevStep, STEP_PREV, idx, prevPattern);
-				seq_prepareReverse(track, prevStep, prevPattern, idx);
+				seq_prepareHit(track, prevStep, prevPattern, idx);
 				seq_triggerVoice(track,vol,note);
 			}
 			else if (lastWasNoteOn[track])

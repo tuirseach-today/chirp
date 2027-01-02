@@ -756,7 +756,18 @@ static void frontParser_handleSeqCC()
 
 	case FRONT_SEQ_ARP:
 		if((cortex_midiMsg.data2 & ARP_CHORD_MASK) < ARP_NUM_CHORDS)
-			seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][frontParser_activeStep] = cortex_midiMsg.data2 & (ARP_CHORD_MASK | ARP_DIR_DOWN);
+		{
+			uint8_t* arp = &seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][frontParser_activeStep];
+			*arp = (uint8_t)((*arp & ARP_SLIDE_MASK) | (cortex_midiMsg.data2 & (ARP_CHORD_MASK | ARP_DIR_DOWN)));
+		}
+		break;
+
+	case FRONT_SEQ_STEP_SLIDE:
+		if(cortex_midiMsg.data2 < NUM_SLIDES)
+		{
+			uint8_t* arp = &seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][frontParser_activeStep];
+			*arp = (uint8_t)((*arp & ~ARP_SLIDE_MASK) | (cortex_midiMsg.data2 << ARP_SLIDE_SHIFT));
+		}
 		break;
 
 	case FRONT_SEQ_PROB:
@@ -967,7 +978,11 @@ static void frontParser_handleSeqCC()
 
 		uart_sendFrontpanelByte(FRONT_SEQ_CC);
 		uart_sendFrontpanelByte(FRONT_SEQ_ARP);
-		uart_sendFrontpanelByte(seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][cortex_midiMsg.data2]);
+		uart_sendFrontpanelByte(seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][cortex_midiMsg.data2] & (ARP_CHORD_MASK | ARP_DIR_DOWN));
+
+		uart_sendFrontpanelByte(FRONT_SEQ_CC);
+		uart_sendFrontpanelByte(FRONT_SEQ_STEP_SLIDE);
+		uart_sendFrontpanelByte(seq_patternSet.arp[frontParser_shownPattern][frontParser_activeTrack][cortex_midiMsg.data2] >> ARP_SLIDE_SHIFT);
 
 
 

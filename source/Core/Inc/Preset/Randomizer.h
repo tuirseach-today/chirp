@@ -25,6 +25,8 @@ enum RandomAmounts
 };
 
 void randomizer_seed(uint32_t seed);
+uint8_t randomizer_range(uint8_t lo, uint8_t hi);		//both included
+uint8_t randomizer_percent(uint32_t percent);			//1 with this probability
 
 //new sounds for the slots in slotMask (bit 0 = slot 1). The engines, the audio outputs and the FX stay
 void randomizer_kit(uint8_t slotMask);
