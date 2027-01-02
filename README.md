@@ -69,6 +69,7 @@ Everything in OpenElixir-02 v1.5 is still there: see [its feature list](https://
 | Get a random sound | Hold SHIFT + KIT and press a part |
 | Get a random pattern | Hold SHIFT + PATTERN and press a part |
 | Vary the pattern | Hold SHIFT + MORPH and press a part |
+| Do any of those to every part at once | Keep holding and press the encoder |
 | Undo a random change | Keep holding and turn the encoder left |
 | Play your own sample | On the OSC page, turn `wav` past the last waveform |
 | Save a morph as a kit | SAVE + MORPH |

@@ -129,11 +129,16 @@ Makes new sounds and patterns, from any page.
    | PATTERN (step 16) | a new random pattern |
    | MORPH (step 9) | a variation of the pattern you have |
 
-2. Press a part to change it, or click the encoder to change all of them. Press again for another go.
-3. Went too far? Keep holding and turn the encoder left to undo, or right to redo. It remembers the
+2. Press a part to change just that one. Press again for another go.
+3. **To change every part at once, press the encoder.** With KIT you get a whole new kit, with PATTERN a
+   new pattern for every part, and with MORPH a variation of them all.
+4. Went too far? Keep holding and turn the encoder left to undo, or right to redo. It remembers the
    last 8 changes.
 
 If you like the result, **save the kit or pattern**. Loading another one discards it.
+
+If you let go without pressing anything, that button's own menu opens. For KIT that's the engine chooser.
+Press VOICE or PERF to leave it.
 
 **Fine-tuning:** press and release SHIFT + MORPH to set how patterns are made, each from 0 to 100.
 
